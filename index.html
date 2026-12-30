@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Boreal Drift — 3D Winter Night Rally Simulator</title>
+  <meta name="description" content="Free 3D winter night rally and drift simulator right in your browser. 5 classic cars, 3 sprint stages, endless rally, cockpit view, and procedural engine audio.">
+  <meta name="theme-color" content="#070c12">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game-canvas" aria-label="Boreal Drift 3D Rally Canvas"></canvas>
+
+  <!-- Subtle vignette & speed/frost overlay -->
+  <div id="fx-overlay" class="fx-overlay" aria-hidden="true"></div>
+
+  <!-- Top Launch / Title Overlay -->
+  <div id="menu-screen" class="overlay menu-overlay">
+    <div class="menu-shell">
+      <header class="brand-header">
+        <div class="brand-badge">−28°C · NIGHT STAGE</div>
+        <h1 class="brand-title">BOREAL <span>DRIFT</span></h1>
+        <p class="brand-sub">3D Winter Night Rally &amp; Drift Simulator — zero downloads, pure WebGL physics.</p>
+      </header>
+
+      <div class="menu-grid">
+        <!-- Mode & Stage -->
+        <section class="panel">
+          <div class="panel-label">01 · SELECT MODE</div>
+          <div class="segmented" id="mode-selector">
+            <button type="button" class="seg-btn active" data-mode="sprint">Sprint Stage</button>
+            <button type="button" class="seg-btn" data-mode="endless">Endless Rally</button>
+          </div>
+
+          <div id="stage-list" class="stage-list">
+            <button type="button" class="stage-card active" data-stage="0">
+              <div class="stage-head">
+                <span class="stage-name">Pine Valley</span>
+                <span class="stage-len">2.2 KM</span>
+              </div>
+              <div class="stage-meta">Fast sweeping forest hairpins · Packed snow</div>
+              <div class="stage-best" id="best-0">Best: —</div>
+            </button>
+            <button type="button" class="stage-card" data-stage="1">
+              <div class="stage-head">
+                <span class="stage-name">Black Ice Ridge</span>
+                <span class="stage-len">2.6 KM</span>
+              </div>
+              <div class="stage-meta">Technical ridge S-curves · Icy patches</div>
+              <div class="stage-best" id="best-1">Best: —</div>
+            </button>
+            <button type="button" class="stage-card" data-stage="2">
+              <div class="stage-head">
+                <span class="stage-name">Aurora Pass</span>
+                <span class="stage-len">3.0 KM</span>
+              </div>
+              <div class="stage-meta">Blizzard visibility · High-speed switchbacks</div>
+              <div class="stage-best" id="best-2">Best: —</div>
+            </button>
+          </div>
+
+          <div id="endless-info" class="endless-info hidden">
+            <div class="endless-stat-row">
+              <span>All-Time Distance</span>
+              <strong id="best-endless-dist">0 m</strong>
+            </div>
+            <div class="endless-stat-row">
+              <span>High Drift Score</span>
+              <strong id="best-endless-score">0 pts</strong>
+            </div>
+            <p class="endless-desc">Infinite procedural winter stage. Corners tighten and blizzard winds build as distance climbs. Keep your drift combo alive.</p>
+          </div>
+        </section>
+
+        <!-- Garage -->
+        <section class="panel">
+          <div class="panel-label">02 · SELECT CAR</div>
+          <div id="car-list" class="car-list"></div>
+
+          <div class="car-specs" id="car-specs">
+            <div class="spec-row">
+              <span>Power</span>
+              <div class="spec-bar"><div id="spec-power" style="width:70%"></div></div>
+            </div>
+            <div class="spec-row">
+              <span>Grip</span>
+              <div class="spec-bar"><div id="spec-grip" style="width:65%"></div></div>
+            </div>
+            <div class="spec-row">
+              <span>Drift</span>
+              <div class="spec-bar"><div id="spec-drift" style="width:85%"></div></div>
+            </div>
+          </div>
+
+          <div class="controls-strip">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrows Drive</span>
+            <span><kbd>Space</kbd> Handbrake</span>
+            <span><kbd>C</kbd> Camera</span>
+            <span><kbd>L</kbd> Light Bar</span>
+            <span><kbd>R</kbd> Reset</span>
+            <span><kbd>M</kbd> Audio</span>
+          </div>
+        </section>
+      </div>
+
+      <div class="menu-footer">
+        <button id="btn-start" type="button" class="btn-primary">
+          <span>START STAGE</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <div class="footer-note">Built for GitHub Pages · Uses WebGL &amp; Web Audio</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hud hidden">
+    <!-- Top Left: Stage & Timing -->
+    <div class="hud-top-left">
+      <div class="hud-card timer-card">
+        <div class="hud-kicker" id="hud-stage-name">PINE VALLEY</div>
+        <div class="hud-timer" id="hud-timer">00:00.00</div>
+        <div class="hud-progress-wrap">
+          <div class="hud-progress-bar" id="hud-progress"></div>
+        </div>
+        <div class="hud-sub-row">
+          <span id="hud-dist">0 m</span>
+          <span id="hud-dist-total">/ 2200 m</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Center: Pace Note -->
+    <div class="hud-top-center">
+      <div id="pace-note" class="pace-note hidden">
+        <div class="pace-arrow" id="pace-arrow">↑</div>
+        <div class="pace-text">
+          <div class="pace-grade" id="pace-grade">4</div>
+          <div class="pace-dir" id="pace-dir">LEFT</div>
+        </div>
+      </div>
+      <div id="countdown-banner" class="countdown-banner hidden">3</div>
+      <div id="drift-banner" class="drift-banner hidden">
+        <span class="drift-pts" id="drift-pts">+0</span>
+        <span class="drift-mult" id="drift-mult">x1</span>
+      </div>
+    </div>
+
+    <!-- Top Right: Score & Actions -->
+    <div class="hud-top-right">
+      <div class="hud-card score-card">
+        <div class="hud-kicker">DRIFT SCORE</div>
+        <div class="hud-score" id="hud-score">0</div>
+        <div class="surface-pill" id="surface-pill">PACKED SNOW</div>
+      </div>
+      <div class="hud-btn-row">
+        <button id="btn-cam" class="icon-btn" title="Switch Camera (C)" aria-label="Switch Camera">CAM</button>
+        <button id="btn-lights" class="icon-btn active" title="Toggle Rally Light Bar (L)" aria-label="Toggle Lights">☀</button>
+        <button id="btn-mute" class="icon-btn" title="Toggle Audio (M)" aria-label="Toggle Mute">♪</button>
+        <button id="btn-pause" class="icon-btn" title="Pause (Esc)" aria-label="Pause">II</button>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Gauge Cluster -->
+    <div class="hud-bottom-right">
+      <div class="gauge-cluster">
+        <div class="rpm-bar-track">
+          <div class="rpm-bar-fill" id="hud-rpm-bar"></div>
+        </div>
+        <div class="gauge-main">
+          <div class="speed-block">
+            <span class="speed-val" id="hud-speed">0</span>
+            <span class="speed-unit">KM/H</span>
+          </div>
+          <div class="gear-box">
+            <span class="gear-val" id="hud-gear">1</span>
+            <span class="gear-mode" id="hud-trans">AT</span>
+          </div>
+        </div>
+        <div class="boost-row">
+          <span class="boost-lbl">BOOST</span>
+          <div class="boost-track"><div class="boost-fill" id="hud-boost"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="touch-controls" class="touch-controls">
+      <div class="touch-group touch-left">
+        <button class="touch-btn" id="tc-left" aria-label="Steer Left">◀</button>
+        <button class="touch-btn" id="tc-right" aria-label="Steer Right">▶</button>
+      </div>
+      <div class="touch-group touch-right">
+        <button class="touch-btn touch-hb" id="tc-hb" aria-label="Handbrake">HB</button>
+        <button class="touch-btn touch-brake" id="tc-brake" aria-label="Brake">BRK</button>
+        <button class="touch-btn touch-gas" id="tc-gas" aria-label="Throttle">GAS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div id="pause-screen" class="overlay modal-overlay hidden">
+    <div class="modal-card">
+      <div class="panel-label">STAGE PAUSED</div>
+      <h2 class="modal-title" id="pause-stage-title">Pine Valley</h2>
+      <div class="modal-actions">
+        <button id="btn-resume" class="btn-primary">Resume</button>
+        <button id="btn-restart" class="btn-secondary">Restart Stage</button>
+        <button id="btn-menu" class="btn-secondary">Back to Garage</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Finish Overlay -->
+  <div id="finish-screen" class="overlay modal-overlay hidden">
+    <div class="modal-card finish-card">
+      <div class="panel-label" id="finish-kicker">STAGE COMPLETE</div>
+      <h2 class="modal-title" id="finish-title">Pine Valley</h2>
+      <div class="finish-stats">
+        <div class="f-stat">
+          <span class="f-lbl">TIME</span>
+          <strong class="f-val" id="finish-time">00:00.00</strong>
+        </div>
+        <div class="f-stat">
+          <span class="f-lbl">DRIFT SCORE</span>
+          <strong class="f-val" id="finish-score">0</strong>
+        </div>
+        <div class="f-stat">
+          <span class="f-lbl">TOP SPEED</span>
+          <strong class="f-val" id="finish-top">0 km/h</strong>
+        </div>
+        <div class="f-stat">
+          <span class="f-lbl">DISTANCE</span>
+          <strong class="f-val" id="finish-dist">2200 m</strong>
+        </div>
+      </div>
+      <div class="finish-medal" id="finish-medal"></div>
+      <div class="modal-actions">
+        <button id="btn-retry" class="btn-primary">Run Again</button>
+        <button id="btn-next" class="btn-secondary">Next Stage</button>
+        <button id="btn-finish-menu" class="btn-secondary">Garage</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
