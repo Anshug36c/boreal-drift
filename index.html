@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>Boreal Drift — First-Person 3D Winter Rally Simulator</title>
-  <meta name="description" content="Free first-person 3D winter night rally and drift simulator in your browser — warm-amber cockpit gauges, swaying windshield wipers, 5 classic cars, 6 sprint stages, endless rally, and deep camera/audio tuning.">
+  <title>Boreal34 — First-Person 3D Winter Rally Simulator</title>
+  <meta name="description" content="First-person 3D winter night rally & drift simulator with Pacejka-inspired physics, 10 road surfaces, dynamic weather, cockpit gauges, vehicle customization, assists, damage, and procedural audio.">
   <meta name="theme-color" content="#05070a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,24 +12,20 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <canvas id="game-canvas" aria-label="Boreal Drift 3D Rally Canvas"></canvas>
-
-  <!-- First-Person Cockpit Windshield + Rain/Snow/Wiper Overlay (active in Cockpit cam) -->
+  <canvas id="game-canvas" aria-label="Boreal34 3D Rally Canvas"></canvas>
   <canvas id="windshield-canvas" class="windshield-canvas hidden" aria-hidden="true"></canvas>
-
-  <!-- Vignette & Impact Flash -->
   <div id="fx-overlay" class="fx-overlay" aria-hidden="true"></div>
 
-  <!-- MAIN MENU (Minimalist Editorial Layout over Live Night Cockpit) -->
+  <!-- MAIN MENU -->
   <div id="menu-screen" class="overlay menu-overlay">
     <div class="menu-top-bar">
       <div class="top-left-brand">
         <span class="badge-dot"></span>
-        <span>BOREAL // −28°C</span>
+        <span>BOREAL34 // SIM ENGINE</span>
       </div>
       <div class="top-right-toggles">
         <button id="menu-btn-gearbox" class="chip-btn" type="button">Gearbox: <strong>automatic</strong></button>
-        <button id="menu-btn-gfx" class="chip-btn" type="button">Graphics: <strong>balanced</strong></button>
+        <button id="menu-btn-gfx" class="chip-btn" type="button">Graphics: <strong>High</strong></button>
         <button id="menu-btn-fs" class="chip-btn" type="button">Fullscreen</button>
       </div>
     </div>
@@ -39,30 +35,27 @@
         <span class="hero-icon">∞</span>
         <span class="hero-label">ENDLESS RALLY</span>
       </button>
-
       <div class="hero-wordmark">
         <h1 class="wordmark-text">BOREAL<span>34</span></h1>
-        <div class="wordmark-sub">FIRST-PERSON WINTER RALLY</div>
+        <div class="wordmark-sub">PACEJKA PHYSICS · 10 SURFACES · DYNAMIC WEATHER</div>
       </div>
-
       <button id="btn-sprint-open" class="hero-mode-btn" type="button">
         <span class="hero-icon">»</span>
         <span class="hero-label">SPRINT</span>
       </button>
     </div>
 
-    <!-- Bottom Car Strip -->
     <div class="menu-bottom-bar">
       <div class="car-strip" id="car-list"></div>
       <div class="menu-car-meta">
-        <span id="selected-car-spec">Valkyrie 30 · RWD · 178 hp</span>
+        <span id="selected-car-spec">Valkyrie 30 · RWD · 178 hp · 1140 kg</span>
         <span class="dot-sep">·</span>
-        <span id="menu-controls-hint">WASD / Arrows · Space HB · C Cam · V Wipers · Esc Pause</span>
+        <span>WASD Drive · Space HB · E/Q Shift · C Cam (5) · V Wipers · Esc Settings</span>
       </div>
     </div>
   </div>
 
-  <!-- STAGE SELECTOR DRAWER (6 Sprint Stages) -->
+  <!-- 6 STAGES MODAL -->
   <div id="stages-screen" class="overlay modal-overlay hidden">
     <div class="stage-modal">
       <div class="modal-head">
@@ -80,7 +73,7 @@
     </div>
   </div>
 
-  <!-- LOADING BAR -->
+  <!-- LOADING SCREEN -->
   <div id="loading-screen" class="overlay loading-overlay hidden">
     <div class="loading-box">
       <div class="wordmark-text loading-logo">BOREAL<span>34</span></div>
@@ -90,9 +83,8 @@
     </div>
   </div>
 
-  <!-- MINIMAL IN-GAME HUD -->
+  <!-- IN-GAME HUD -->
   <div id="hud" class="hud hidden">
-    <!-- Top Left: Stage, Distance, Score & Timer -->
     <div class="hud-tl" id="hud-tl">
       <div class="hud-dist-line">
         <span class="hud-arrow">»</span>
@@ -103,24 +95,18 @@
         <span id="hud-score">0 points</span>
         <span class="hud-sep">·</span>
         <span id="hud-car-tag">V30</span>
+        <span class="hud-sep">·</span>
+        <span id="hud-dmg">OK</span>
       </div>
       <div class="hud-timer" id="hud-timer">0:00.00</div>
       <div class="hud-fps hidden" id="hud-fps">60 FPS</div>
     </div>
 
-    <!-- Top Center: Ignition Prompt / Drift Live Readout / Pace Note -->
     <div class="hud-tc">
       <div id="engine-prompt" class="engine-prompt hidden">
         <div class="ep-title">ENGINE OFF</div>
-        <div class="ep-sub">Hold Gas (W / ▲) to start the engine</div>
+        <div class="ep-sub">Hold Gas (W / ▲) to crank and start</div>
       </div>
-
-      <div id="pace-note" class="pace-note hidden">
-        <span class="pn-arrow" id="pace-arrow">↰</span>
-        <span class="pn-grade" id="pace-grade">3</span>
-        <span class="pn-dir" id="pace-dir">LEFT</span>
-      </div>
-
       <div id="drift-live" class="drift-live hidden">
         <div class="dl-top">
           <span class="dl-tag">DRIFT</span>
@@ -129,37 +115,32 @@
         </div>
         <div class="dl-pts" id="dl-pts">42 × 1</div>
       </div>
-
       <div id="spin-toast" class="spin-toast hidden">Spin · series lost</div>
     </div>
 
-    <!-- Top Right: Minimal Action Icons -->
     <div class="hud-tr">
-      <button id="btn-cam" class="hud-icon-btn" type="button" title="Camera (C)">CAM</button>
+      <button id="btn-cam" class="hud-icon-btn" type="button" title="Cycle 5 Cameras (C)">CKP</button>
       <button id="btn-wipers" class="hud-icon-btn active" type="button" title="Wipers (V)">WIP</button>
-      <button id="btn-lights" class="hud-icon-btn active" type="button" title="High Beams / Light Bar (L)">☀</button>
-      <button id="btn-radio" class="hud-icon-btn" type="button" title="Radio (N)">♪</button>
-      <button id="btn-pause" class="hud-icon-btn" type="button" title="Pause (Esc)">II</button>
+      <button id="btn-lights" class="hud-icon-btn active" type="button" title="Light Bar (L)">☀</button>
+      <button id="btn-radio" class="hud-icon-btn" type="button" title="Car Radio">♪</button>
+      <button id="btn-pause" class="hud-icon-btn" type="button" title="Pause &amp; Settings (Esc)">II</button>
     </div>
 
-    <!-- Bottom Center: Ultra-clean Gear + Digital Speedo -->
     <div class="hud-bc" id="hud-bc">
       <div class="speed-pill">
         <span class="gear-circle" id="hud-gear">1</span>
         <span class="speed-num" id="hud-speed">0</span>
         <span class="speed-unit">km/h</span>
       </div>
-      <div class="rpm-thin-track">
-        <div class="rpm-thin-fill" id="hud-rpm-bar"></div>
-      </div>
-      <div class="surface-tag" id="hud-surface">PACKED SNOW</div>
+      <div class="rpm-thin-track"><div class="rpm-thin-fill" id="hud-rpm-bar"></div></div>
+      <div class="surface-tag" id="hud-surface">PACKED SNOW · TYRE 28°C</div>
+      <div class="surface-tag" id="hud-assists" style="opacity:0.55">ABS TCS ESC</div>
     </div>
 
-    <!-- Mobile Touch Controls -->
     <div id="touch-controls" class="touch-controls">
       <div class="tc-group tc-left">
-        <button class="tc-btn" id="tc-left" type="button" aria-label="Steer Left">‹</button>
-        <button class="tc-btn" id="tc-right" type="button" aria-label="Steer Right">›</button>
+        <button class="tc-btn" id="tc-left" type="button" aria-label="Left">‹</button>
+        <button class="tc-btn" id="tc-right" type="button" aria-label="Right">›</button>
       </div>
       <div class="tc-group tc-right">
         <button class="tc-btn tc-hb" id="tc-hb" type="button" aria-label="Handbrake">(P)</button>
@@ -169,19 +150,21 @@
     </div>
   </div>
 
-  <!-- PAUSE & SETTINGS OVERLAY -->
+  <!-- PAUSE & FULL SIMULATION SETTINGS -->
   <div id="pause-screen" class="overlay modal-overlay hidden">
     <div class="pause-shell">
       <div class="modal-head">
         <div>
-          <div class="eyebrow">STAGE PAUSED</div>
+          <div class="eyebrow">SIMULATION PAUSED</div>
           <h2 class="modal-h2" id="pause-title">First Frost</h2>
         </div>
-        <button id="btn-pause-x" class="icon-close" type="button" aria-label="Resume">×</button>
+        <button id="btn-pause-x" class="icon-close" type="button">×</button>
       </div>
 
       <div class="pause-tabs">
-        <button class="p-tab active" data-tab="overview" type="button">Overview</button>
+        <button class="p-tab active" data-tab="overview" type="button">Assists &amp; Car</button>
+        <button class="p-tab" data-tab="custom" type="button">Garage</button>
+        <button class="p-tab" data-tab="weather" type="button">Weather</button>
         <button class="p-tab" data-tab="audio" type="button">Audio</button>
         <button class="p-tab" data-tab="seat" type="button">Seat &amp; Lens</button>
         <button class="p-tab" data-tab="graphics" type="button">Graphics</button>
@@ -189,135 +172,93 @@
       </div>
 
       <div class="pause-body">
-        <!-- Overview -->
         <div class="p-pane active" id="pane-overview">
           <div class="toggle-grid">
-            <label class="toggle-row">
-              <span>Show HUD</span>
-              <input type="checkbox" id="opt-hud" checked>
-            </label>
-            <label class="toggle-row">
-              <span>Gearbox (Auto / Manual: E,Q)</span>
-              <button type="button" id="opt-gearbox" class="chip-btn">Automatic</button>
-            </label>
-            <label class="toggle-row">
-              <span>Windshield Wipers (V)</span>
-              <input type="checkbox" id="opt-wipers" checked>
-            </label>
-            <label class="toggle-row">
-              <span>Light Bar / High Beams (L)</span>
-              <input type="checkbox" id="opt-lights" checked>
-            </label>
-          </div>
-          <div class="kb-help">
-            <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive &nbsp;·&nbsp;
-            <kbd>Space</kbd> Handbrake &nbsp;·&nbsp;
-            <kbd>E</kbd>/<kbd>Q</kbd> Shift (Manual) &nbsp;·&nbsp;
-            <kbd>C</kbd> Camera &nbsp;·&nbsp;
-            <kbd>V</kbd> Wipers &nbsp;·&nbsp;
-            <kbd>R</kbd> Reset
+            <label class="toggle-row"><span>Show HUD</span><input type="checkbox" id="opt-hud" checked></label>
+            <label class="toggle-row"><span>Gearbox (E/Q)</span><button type="button" id="opt-gearbox" class="chip-btn">Automatic</button></label>
+            <label class="toggle-row"><span>ABS (Anti-Lock Brakes)</span><input type="checkbox" id="opt-abs" checked></label>
+            <label class="toggle-row"><span>TCS (Traction Control)</span><input type="checkbox" id="opt-tcs" checked></label>
+            <label class="toggle-row"><span>ESC (Stability Control)</span><input type="checkbox" id="opt-esc" checked></label>
+            <label class="toggle-row"><span>Windshield Wipers (V)</span><input type="checkbox" id="opt-wipers" checked></label>
+            <label class="toggle-row"><span>Light Bar (L)</span><input type="checkbox" id="opt-lights" checked></label>
+            <div class="toggle-row"><span>Damage &amp; Tyres</span><button type="button" id="btn-repair" class="chip-btn">Repair Car</button></div>
           </div>
         </div>
 
-        <!-- Audio Mixer -->
+        <div class="p-pane" id="pane-custom">
+          <div class="slider-row" style="grid-template-columns:110px 1fr;">
+            <span>Paint Color</span>
+            <div class="radio-btns">
+              <button class="chip-btn" data-paint="0xe8edf2" type="button">Ice</button>
+              <button class="chip-btn" data-paint="0xab2420" type="button">Crimson</button>
+              <button class="chip-btn" data-paint="0x1b3a63" type="button">Nordic</button>
+              <button class="chip-btn" data-paint="0x20242a" type="button">Obsidian</button>
+              <button class="chip-btn" data-paint="0xd97706" type="button">Amber</button>
+            </div>
+          </div>
+          <div class="slider-row" style="grid-template-columns:110px 1fr;">
+            <span>Finish</span>
+            <div class="radio-btns">
+              <button class="chip-btn" data-finish="metallic" type="button">Metallic</button>
+              <button class="chip-btn" data-finish="clearcoat" type="button">Clearcoat</button>
+              <button class="chip-btn" data-finish="matte" type="button">Matte</button>
+            </div>
+          </div>
+          <div class="slider-row" style="grid-template-columns:110px 1fr;">
+            <span>Spoiler</span>
+            <div class="radio-btns">
+              <button class="chip-btn" data-spoiler="0" type="button">None</button>
+              <button class="chip-btn" data-spoiler="1" type="button">Rally</button>
+              <button class="chip-btn" data-spoiler="2" type="button">GT Wing</button>
+            </div>
+          </div>
+          <div class="slider-row"><span>Ride Height</span><input type="range" id="cust-height" min="-6" max="8" value="0"><strong id="val-height">0 cm</strong></div>
+          <div class="slider-row"><span>Wheel Camber</span><input type="range" id="cust-camber" min="-6" max="2" value="0"><strong id="val-camber">0°</strong></div>
+          <div class="slider-row"><span>Power Upgrade</span><input type="range" id="cust-power" min="0" max="3" value="0"><strong id="val-power">Stage 0</strong></div>
+        </div>
+
+        <div class="p-pane" id="pane-weather">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">Change live weather, atmosphere, road wetness &amp; lighting:</div>
+          <div id="weather-list" class="radio-btns"></div>
+        </div>
+
         <div class="p-pane" id="pane-audio">
-          <div class="slider-row">
-            <span>Master Volume</span>
-            <input type="range" id="vol-master" min="0" max="100" value="65">
-            <strong id="val-master">65%</strong>
-          </div>
-          <div class="slider-row">
-            <span>Engine</span>
-            <input type="range" id="vol-engine" min="0" max="100" value="95">
-            <strong id="val-engine">95%</strong>
-          </div>
-          <div class="slider-row">
-            <span>Exhaust &amp; Turbo</span>
-            <input type="range" id="vol-exhaust" min="0" max="100" value="85">
-            <strong id="val-exhaust">85%</strong>
-          </div>
-          <div class="slider-row">
-            <span>Tyres &amp; Snow</span>
-            <input type="range" id="vol-tyres" min="0" max="100" value="90">
-            <strong id="val-tyres">90%</strong>
-          </div>
+          <div class="slider-row"><span>Master Volume</span><input type="range" id="vol-master" min="0" max="100" value="65"><strong id="val-master">65%</strong></div>
+          <div class="slider-row"><span>Engine</span><input type="range" id="vol-engine" min="0" max="100" value="95"><strong id="val-engine">95%</strong></div>
+          <div class="slider-row"><span>Exhaust &amp; Turbo</span><input type="range" id="vol-exhaust" min="0" max="100" value="85"><strong id="val-exhaust">85%</strong></div>
+          <div class="slider-row"><span>Tyres &amp; Surface</span><input type="range" id="vol-tyres" min="0" max="100" value="90"><strong id="val-tyres">90%</strong></div>
         </div>
 
-        <!-- Seat & Lens -->
         <div class="p-pane" id="pane-seat">
-          <div class="slider-row">
-            <span>Field of View (Lens)</span>
-            <input type="range" id="seat-fov" min="52" max="92" value="68">
-            <strong id="val-fov">68°</strong>
-          </div>
-          <div class="slider-row">
-            <span>Seat Height</span>
-            <input type="range" id="seat-y" min="-15" max="20" value="0">
-            <strong id="val-seat-y">0 cm</strong>
-          </div>
-          <div class="slider-row">
-            <span>Seat Forward / Back</span>
-            <input type="range" id="seat-z" min="-25" max="25" value="0">
-            <strong id="val-seat-z">0 cm</strong>
-          </div>
-          <div class="slider-row">
-            <span>Speed FOV Widen</span>
-            <input type="range" id="seat-speed-fov" min="0" max="24" value="14">
-            <strong id="val-speed-fov">+14°</strong>
-          </div>
-          <div class="slider-row">
-            <span>Vibration &amp; Head Inertia</span>
-            <input type="range" id="seat-shake" min="0" max="150" value="100">
-            <strong id="val-shake">100%</strong>
-          </div>
+          <div class="slider-row"><span>Field of View</span><input type="range" id="seat-fov" min="52" max="92" value="68"><strong id="val-fov">68°</strong></div>
+          <div class="slider-row"><span>Seat Height</span><input type="range" id="seat-y" min="-15" max="20" value="0"><strong id="val-seat-y">0 cm</strong></div>
+          <div class="slider-row"><span>Seat Forward / Back</span><input type="range" id="seat-z" min="-25" max="25" value="0"><strong id="val-seat-z">0 cm</strong></div>
+          <div class="slider-row"><span>Speed FOV Widen</span><input type="range" id="seat-speed-fov" min="0" max="24" value="14"><strong id="val-speed-fov">+14°</strong></div>
+          <div class="slider-row"><span>Shake &amp; Head Inertia</span><input type="range" id="seat-shake" min="0" max="150" value="100"><strong id="val-shake">100%</strong></div>
         </div>
 
-        <!-- Graphics -->
         <div class="p-pane" id="pane-graphics">
-          <div class="gfx-modes" id="gfx-modes">
-            <button type="button" class="gfx-btn" data-gfx="smooth">
-              <strong>Smooth</strong>
-              <span>Max FPS · lighter snow</span>
-            </button>
-            <button type="button" class="gfx-btn active" data-gfx="balanced">
-              <strong>Balanced</strong>
-              <span>Recommended</span>
-            </button>
-            <button type="button" class="gfx-btn" data-gfx="beautiful">
-              <strong>Beautiful</strong>
-              <span>Dense snow · rich lights</span>
-            </button>
+          <div class="gfx-modes" id="gfx-modes" style="grid-template-columns:repeat(5,1fr)">
+            <button type="button" class="gfx-btn" data-gfx="low"><strong>Low</strong><span>Max FPS</span></button>
+            <button type="button" class="gfx-btn" data-gfx="medium"><strong>Medium</strong><span>Balanced</span></button>
+            <button type="button" class="gfx-btn active" data-gfx="high"><strong>High</strong><span>Default</span></button>
+            <button type="button" class="gfx-btn" data-gfx="ultra"><strong>Ultra</strong><span>Dense</span></button>
+            <button type="button" class="gfx-btn" data-gfx="extreme"><strong>Extreme</strong><span>Full</span></button>
           </div>
-          <label class="toggle-row" style="margin-top:12px;">
-            <span>Show FPS Counter</span>
-            <input type="checkbox" id="opt-fps">
-          </label>
+          <label class="toggle-row" style="margin-top:12px;"><span>Show FPS Counter</span><input type="checkbox" id="opt-fps"></label>
         </div>
 
-        <!-- In-Car Ambient Radio -->
         <div class="p-pane" id="pane-radio">
           <div class="radio-deck">
-            <div class="radio-head">
-              <span class="radio-brand">CAR AUDIO · BT-01</span>
-              <span class="radio-track" id="radio-track-name">Off</span>
-            </div>
+            <div class="radio-head"><span class="radio-brand">CAR AUDIO · BT-01</span><span id="radio-track-name">Off</span></div>
             <div class="radio-btns">
               <button type="button" class="chip-btn active" data-radio="0">Off</button>
               <button type="button" class="chip-btn" data-radio="1">Night Drive</button>
               <button type="button" class="chip-btn" data-radio="2">Sub-Zero Pulse</button>
               <button type="button" class="chip-btn" data-radio="3">Pine Static</button>
             </div>
-            <div class="slider-row" style="margin-top:12px;">
-              <span>Radio Volume</span>
-              <input type="range" id="vol-radio" min="0" max="100" value="32">
-              <strong id="val-radio">32%</strong>
-            </div>
-            <div class="radio-local">
-              <label class="chip-btn file-label">
-                + Play local MP3 / audio file
-                <input type="file" id="radio-file" accept="audio/*" hidden>
-              </label>
-            </div>
+            <div class="slider-row" style="margin-top:12px;"><span>Radio Volume</span><input type="range" id="vol-radio" min="0" max="100" value="32"><strong id="val-radio">32%</strong></div>
+            <div class="radio-local"><label class="chip-btn file-label">+ Play local MP3 / audio file<input type="file" id="radio-file" accept="audio/*" hidden></label></div>
           </div>
         </div>
       </div>
@@ -351,6 +292,11 @@
   </div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="game.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/vehicle.js"></script>
+  <script src="js/main.js"></script>
 </body>
 </html>
