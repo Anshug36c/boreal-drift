@@ -3,245 +3,349 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>Boreal Drift — 3D Winter Night Rally Simulator</title>
-  <meta name="description" content="Free 3D winter night rally and drift simulator right in your browser. 5 classic cars, 3 sprint stages, endless rally, cockpit view, and procedural engine audio.">
-  <meta name="theme-color" content="#070c12">
+  <title>Boreal Drift — First-Person 3D Winter Rally Simulator</title>
+  <meta name="description" content="Free first-person 3D winter night rally and drift simulator in your browser — warm-amber cockpit gauges, swaying windshield wipers, 5 classic cars, 6 sprint stages, endless rally, and deep camera/audio tuning.">
+  <meta name="theme-color" content="#05070a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <canvas id="game-canvas" aria-label="Boreal Drift 3D Rally Canvas"></canvas>
 
-  <!-- Subtle vignette & speed/frost overlay -->
+  <!-- First-Person Cockpit Windshield + Rain/Snow/Wiper Overlay (active in Cockpit cam) -->
+  <canvas id="windshield-canvas" class="windshield-canvas hidden" aria-hidden="true"></canvas>
+
+  <!-- Vignette & Impact Flash -->
   <div id="fx-overlay" class="fx-overlay" aria-hidden="true"></div>
 
-  <!-- Top Launch / Title Overlay -->
+  <!-- MAIN MENU (Minimalist Editorial Layout over Live Night Cockpit) -->
   <div id="menu-screen" class="overlay menu-overlay">
-    <div class="menu-shell">
-      <header class="brand-header">
-        <div class="brand-badge">−28°C · NIGHT STAGE</div>
-        <h1 class="brand-title">BOREAL <span>DRIFT</span></h1>
-        <p class="brand-sub">3D Winter Night Rally &amp; Drift Simulator — zero downloads, pure WebGL physics.</p>
-      </header>
+    <div class="menu-top-bar">
+      <div class="top-left-brand">
+        <span class="badge-dot"></span>
+        <span>BOREAL // −28°C</span>
+      </div>
+      <div class="top-right-toggles">
+        <button id="menu-btn-gearbox" class="chip-btn" type="button">Gearbox: <strong>automatic</strong></button>
+        <button id="menu-btn-gfx" class="chip-btn" type="button">Graphics: <strong>balanced</strong></button>
+        <button id="menu-btn-fs" class="chip-btn" type="button">Fullscreen</button>
+      </div>
+    </div>
 
-      <div class="menu-grid">
-        <!-- Mode & Stage -->
-        <section class="panel">
-          <div class="panel-label">01 · SELECT MODE</div>
-          <div class="segmented" id="mode-selector">
-            <button type="button" class="seg-btn active" data-mode="sprint">Sprint Stage</button>
-            <button type="button" class="seg-btn" data-mode="endless">Endless Rally</button>
-          </div>
+    <div class="menu-center-hero">
+      <button id="btn-endless" class="hero-mode-btn" type="button">
+        <span class="hero-icon">∞</span>
+        <span class="hero-label">ENDLESS RALLY</span>
+      </button>
 
-          <div id="stage-list" class="stage-list">
-            <button type="button" class="stage-card active" data-stage="0">
-              <div class="stage-head">
-                <span class="stage-name">Pine Valley</span>
-                <span class="stage-len">2.2 KM</span>
-              </div>
-              <div class="stage-meta">Fast sweeping forest hairpins · Packed snow</div>
-              <div class="stage-best" id="best-0">Best: —</div>
-            </button>
-            <button type="button" class="stage-card" data-stage="1">
-              <div class="stage-head">
-                <span class="stage-name">Black Ice Ridge</span>
-                <span class="stage-len">2.6 KM</span>
-              </div>
-              <div class="stage-meta">Technical ridge S-curves · Icy patches</div>
-              <div class="stage-best" id="best-1">Best: —</div>
-            </button>
-            <button type="button" class="stage-card" data-stage="2">
-              <div class="stage-head">
-                <span class="stage-name">Aurora Pass</span>
-                <span class="stage-len">3.0 KM</span>
-              </div>
-              <div class="stage-meta">Blizzard visibility · High-speed switchbacks</div>
-              <div class="stage-best" id="best-2">Best: —</div>
-            </button>
-          </div>
-
-          <div id="endless-info" class="endless-info hidden">
-            <div class="endless-stat-row">
-              <span>All-Time Distance</span>
-              <strong id="best-endless-dist">0 m</strong>
-            </div>
-            <div class="endless-stat-row">
-              <span>High Drift Score</span>
-              <strong id="best-endless-score">0 pts</strong>
-            </div>
-            <p class="endless-desc">Infinite procedural winter stage. Corners tighten and blizzard winds build as distance climbs. Keep your drift combo alive.</p>
-          </div>
-        </section>
-
-        <!-- Garage -->
-        <section class="panel">
-          <div class="panel-label">02 · SELECT CAR</div>
-          <div id="car-list" class="car-list"></div>
-
-          <div class="car-specs" id="car-specs">
-            <div class="spec-row">
-              <span>Power</span>
-              <div class="spec-bar"><div id="spec-power" style="width:70%"></div></div>
-            </div>
-            <div class="spec-row">
-              <span>Grip</span>
-              <div class="spec-bar"><div id="spec-grip" style="width:65%"></div></div>
-            </div>
-            <div class="spec-row">
-              <span>Drift</span>
-              <div class="spec-bar"><div id="spec-drift" style="width:85%"></div></div>
-            </div>
-          </div>
-
-          <div class="controls-strip">
-            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / Arrows Drive</span>
-            <span><kbd>Space</kbd> Handbrake</span>
-            <span><kbd>C</kbd> Camera</span>
-            <span><kbd>L</kbd> Light Bar</span>
-            <span><kbd>R</kbd> Reset</span>
-            <span><kbd>M</kbd> Audio</span>
-          </div>
-        </section>
+      <div class="hero-wordmark">
+        <h1 class="wordmark-text">BOREAL<span>34</span></h1>
+        <div class="wordmark-sub">FIRST-PERSON WINTER RALLY</div>
       </div>
 
-      <div class="menu-footer">
-        <button id="btn-start" type="button" class="btn-primary">
-          <span>START STAGE</span>
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-        </button>
-        <div class="footer-note">Built for GitHub Pages · Uses WebGL &amp; Web Audio</div>
+      <button id="btn-sprint-open" class="hero-mode-btn" type="button">
+        <span class="hero-icon">»</span>
+        <span class="hero-label">SPRINT</span>
+      </button>
+    </div>
+
+    <!-- Bottom Car Strip -->
+    <div class="menu-bottom-bar">
+      <div class="car-strip" id="car-list"></div>
+      <div class="menu-car-meta">
+        <span id="selected-car-spec">Valkyrie 30 · RWD · 178 hp</span>
+        <span class="dot-sep">·</span>
+        <span id="menu-controls-hint">WASD / Arrows · Space HB · C Cam · V Wipers · Esc Pause</span>
       </div>
     </div>
   </div>
 
-  <!-- In-Game HUD -->
+  <!-- STAGE SELECTOR DRAWER (6 Sprint Stages) -->
+  <div id="stages-screen" class="overlay modal-overlay hidden">
+    <div class="stage-modal">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">SPRINT CHAMPIONSHIP</div>
+          <h2 class="modal-h2">SIX STAGES</h2>
+        </div>
+        <button id="btn-close-stages" class="icon-close" type="button" aria-label="Close">×</button>
+      </div>
+      <div class="stages-grid" id="stage-grid"></div>
+      <div class="stage-modal-foot">
+        <span id="stage-foot-car">Valkyrie 30 · Automatic</span>
+        <button id="btn-launch-stage" class="btn-amber" type="button">START STAGE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOADING BAR -->
+  <div id="loading-screen" class="overlay loading-overlay hidden">
+    <div class="loading-box">
+      <div class="wordmark-text loading-logo">BOREAL<span>34</span></div>
+      <div class="loading-caption">PREPARING THE ROAD</div>
+      <div class="loading-track"><div class="loading-fill" id="loading-fill"></div></div>
+      <div class="loading-stage" id="loading-stage">First Frost</div>
+    </div>
+  </div>
+
+  <!-- MINIMAL IN-GAME HUD -->
   <div id="hud" class="hud hidden">
-    <!-- Top Left: Stage & Timing -->
-    <div class="hud-top-left">
-      <div class="hud-card timer-card">
-        <div class="hud-kicker" id="hud-stage-name">PINE VALLEY</div>
-        <div class="hud-timer" id="hud-timer">00:00.00</div>
-        <div class="hud-progress-wrap">
-          <div class="hud-progress-bar" id="hud-progress"></div>
-        </div>
-        <div class="hud-sub-row">
-          <span id="hud-dist">0 m</span>
-          <span id="hud-dist-total">/ 2200 m</span>
-        </div>
+    <!-- Top Left: Stage, Distance, Score & Timer -->
+    <div class="hud-tl" id="hud-tl">
+      <div class="hud-dist-line">
+        <span class="hud-arrow">»</span>
+        <strong id="hud-dist">0</strong>
+        <span class="hud-muted" id="hud-dist-total">/ 2500 m</span>
       </div>
+      <div class="hud-score-line">
+        <span id="hud-score">0 points</span>
+        <span class="hud-sep">·</span>
+        <span id="hud-car-tag">V30</span>
+      </div>
+      <div class="hud-timer" id="hud-timer">0:00.00</div>
+      <div class="hud-fps hidden" id="hud-fps">60 FPS</div>
     </div>
 
-    <!-- Top Center: Pace Note -->
-    <div class="hud-top-center">
+    <!-- Top Center: Ignition Prompt / Drift Live Readout / Pace Note -->
+    <div class="hud-tc">
+      <div id="engine-prompt" class="engine-prompt hidden">
+        <div class="ep-title">ENGINE OFF</div>
+        <div class="ep-sub">Hold Gas (W / ▲) to start the engine</div>
+      </div>
+
       <div id="pace-note" class="pace-note hidden">
-        <div class="pace-arrow" id="pace-arrow">↑</div>
-        <div class="pace-text">
-          <div class="pace-grade" id="pace-grade">4</div>
-          <div class="pace-dir" id="pace-dir">LEFT</div>
+        <span class="pn-arrow" id="pace-arrow">↰</span>
+        <span class="pn-grade" id="pace-grade">3</span>
+        <span class="pn-dir" id="pace-dir">LEFT</span>
+      </div>
+
+      <div id="drift-live" class="drift-live hidden">
+        <div class="dl-top">
+          <span class="dl-tag">DRIFT</span>
+          <span class="dl-angle" id="dl-angle">24°</span>
+          <span class="dl-dist" id="dl-dist">18.4 m</span>
         </div>
+        <div class="dl-pts" id="dl-pts">42 × 1</div>
       </div>
-      <div id="countdown-banner" class="countdown-banner hidden">3</div>
-      <div id="drift-banner" class="drift-banner hidden">
-        <span class="drift-pts" id="drift-pts">+0</span>
-        <span class="drift-mult" id="drift-mult">x1</span>
-      </div>
+
+      <div id="spin-toast" class="spin-toast hidden">Spin · series lost</div>
     </div>
 
-    <!-- Top Right: Score & Actions -->
-    <div class="hud-top-right">
-      <div class="hud-card score-card">
-        <div class="hud-kicker">DRIFT SCORE</div>
-        <div class="hud-score" id="hud-score">0</div>
-        <div class="surface-pill" id="surface-pill">PACKED SNOW</div>
-      </div>
-      <div class="hud-btn-row">
-        <button id="btn-cam" class="icon-btn" title="Switch Camera (C)" aria-label="Switch Camera">CAM</button>
-        <button id="btn-lights" class="icon-btn active" title="Toggle Rally Light Bar (L)" aria-label="Toggle Lights">☀</button>
-        <button id="btn-mute" class="icon-btn" title="Toggle Audio (M)" aria-label="Toggle Mute">♪</button>
-        <button id="btn-pause" class="icon-btn" title="Pause (Esc)" aria-label="Pause">II</button>
-      </div>
+    <!-- Top Right: Minimal Action Icons -->
+    <div class="hud-tr">
+      <button id="btn-cam" class="hud-icon-btn" type="button" title="Camera (C)">CAM</button>
+      <button id="btn-wipers" class="hud-icon-btn active" type="button" title="Wipers (V)">WIP</button>
+      <button id="btn-lights" class="hud-icon-btn active" type="button" title="High Beams / Light Bar (L)">☀</button>
+      <button id="btn-radio" class="hud-icon-btn" type="button" title="Radio (N)">♪</button>
+      <button id="btn-pause" class="hud-icon-btn" type="button" title="Pause (Esc)">II</button>
     </div>
 
-    <!-- Bottom Right: Gauge Cluster -->
-    <div class="hud-bottom-right">
-      <div class="gauge-cluster">
-        <div class="rpm-bar-track">
-          <div class="rpm-bar-fill" id="hud-rpm-bar"></div>
-        </div>
-        <div class="gauge-main">
-          <div class="speed-block">
-            <span class="speed-val" id="hud-speed">0</span>
-            <span class="speed-unit">KM/H</span>
-          </div>
-          <div class="gear-box">
-            <span class="gear-val" id="hud-gear">1</span>
-            <span class="gear-mode" id="hud-trans">AT</span>
-          </div>
-        </div>
-        <div class="boost-row">
-          <span class="boost-lbl">BOOST</span>
-          <div class="boost-track"><div class="boost-fill" id="hud-boost"></div></div>
-        </div>
+    <!-- Bottom Center: Ultra-clean Gear + Digital Speedo -->
+    <div class="hud-bc" id="hud-bc">
+      <div class="speed-pill">
+        <span class="gear-circle" id="hud-gear">1</span>
+        <span class="speed-num" id="hud-speed">0</span>
+        <span class="speed-unit">km/h</span>
       </div>
+      <div class="rpm-thin-track">
+        <div class="rpm-thin-fill" id="hud-rpm-bar"></div>
+      </div>
+      <div class="surface-tag" id="hud-surface">PACKED SNOW</div>
     </div>
 
     <!-- Mobile Touch Controls -->
     <div id="touch-controls" class="touch-controls">
-      <div class="touch-group touch-left">
-        <button class="touch-btn" id="tc-left" aria-label="Steer Left">◀</button>
-        <button class="touch-btn" id="tc-right" aria-label="Steer Right">▶</button>
+      <div class="tc-group tc-left">
+        <button class="tc-btn" id="tc-left" type="button" aria-label="Steer Left">‹</button>
+        <button class="tc-btn" id="tc-right" type="button" aria-label="Steer Right">›</button>
       </div>
-      <div class="touch-group touch-right">
-        <button class="touch-btn touch-hb" id="tc-hb" aria-label="Handbrake">HB</button>
-        <button class="touch-btn touch-brake" id="tc-brake" aria-label="Brake">BRK</button>
-        <button class="touch-btn touch-gas" id="tc-gas" aria-label="Throttle">GAS</button>
+      <div class="tc-group tc-right">
+        <button class="tc-btn tc-hb" id="tc-hb" type="button" aria-label="Handbrake">(P)</button>
+        <button class="tc-btn tc-brake" id="tc-brake" type="button" aria-label="Brake">BRK</button>
+        <button class="tc-btn tc-gas" id="tc-gas" type="button" aria-label="Throttle">»</button>
       </div>
     </div>
   </div>
 
-  <!-- Pause Overlay -->
+  <!-- PAUSE & SETTINGS OVERLAY -->
   <div id="pause-screen" class="overlay modal-overlay hidden">
-    <div class="modal-card">
-      <div class="panel-label">STAGE PAUSED</div>
-      <h2 class="modal-title" id="pause-stage-title">Pine Valley</h2>
-      <div class="modal-actions">
-        <button id="btn-resume" class="btn-primary">Resume</button>
-        <button id="btn-restart" class="btn-secondary">Restart Stage</button>
-        <button id="btn-menu" class="btn-secondary">Back to Garage</button>
+    <div class="pause-shell">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">STAGE PAUSED</div>
+          <h2 class="modal-h2" id="pause-title">First Frost</h2>
+        </div>
+        <button id="btn-pause-x" class="icon-close" type="button" aria-label="Resume">×</button>
+      </div>
+
+      <div class="pause-tabs">
+        <button class="p-tab active" data-tab="overview" type="button">Overview</button>
+        <button class="p-tab" data-tab="audio" type="button">Audio</button>
+        <button class="p-tab" data-tab="seat" type="button">Seat &amp; Lens</button>
+        <button class="p-tab" data-tab="graphics" type="button">Graphics</button>
+        <button class="p-tab" data-tab="radio" type="button">Radio</button>
+      </div>
+
+      <div class="pause-body">
+        <!-- Overview -->
+        <div class="p-pane active" id="pane-overview">
+          <div class="toggle-grid">
+            <label class="toggle-row">
+              <span>Show HUD</span>
+              <input type="checkbox" id="opt-hud" checked>
+            </label>
+            <label class="toggle-row">
+              <span>Gearbox (Auto / Manual: E,Q)</span>
+              <button type="button" id="opt-gearbox" class="chip-btn">Automatic</button>
+            </label>
+            <label class="toggle-row">
+              <span>Windshield Wipers (V)</span>
+              <input type="checkbox" id="opt-wipers" checked>
+            </label>
+            <label class="toggle-row">
+              <span>Light Bar / High Beams (L)</span>
+              <input type="checkbox" id="opt-lights" checked>
+            </label>
+          </div>
+          <div class="kb-help">
+            <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive &nbsp;·&nbsp;
+            <kbd>Space</kbd> Handbrake &nbsp;·&nbsp;
+            <kbd>E</kbd>/<kbd>Q</kbd> Shift (Manual) &nbsp;·&nbsp;
+            <kbd>C</kbd> Camera &nbsp;·&nbsp;
+            <kbd>V</kbd> Wipers &nbsp;·&nbsp;
+            <kbd>R</kbd> Reset
+          </div>
+        </div>
+
+        <!-- Audio Mixer -->
+        <div class="p-pane" id="pane-audio">
+          <div class="slider-row">
+            <span>Master Volume</span>
+            <input type="range" id="vol-master" min="0" max="100" value="65">
+            <strong id="val-master">65%</strong>
+          </div>
+          <div class="slider-row">
+            <span>Engine</span>
+            <input type="range" id="vol-engine" min="0" max="100" value="95">
+            <strong id="val-engine">95%</strong>
+          </div>
+          <div class="slider-row">
+            <span>Exhaust &amp; Turbo</span>
+            <input type="range" id="vol-exhaust" min="0" max="100" value="85">
+            <strong id="val-exhaust">85%</strong>
+          </div>
+          <div class="slider-row">
+            <span>Tyres &amp; Snow</span>
+            <input type="range" id="vol-tyres" min="0" max="100" value="90">
+            <strong id="val-tyres">90%</strong>
+          </div>
+        </div>
+
+        <!-- Seat & Lens -->
+        <div class="p-pane" id="pane-seat">
+          <div class="slider-row">
+            <span>Field of View (Lens)</span>
+            <input type="range" id="seat-fov" min="52" max="92" value="68">
+            <strong id="val-fov">68°</strong>
+          </div>
+          <div class="slider-row">
+            <span>Seat Height</span>
+            <input type="range" id="seat-y" min="-15" max="20" value="0">
+            <strong id="val-seat-y">0 cm</strong>
+          </div>
+          <div class="slider-row">
+            <span>Seat Forward / Back</span>
+            <input type="range" id="seat-z" min="-25" max="25" value="0">
+            <strong id="val-seat-z">0 cm</strong>
+          </div>
+          <div class="slider-row">
+            <span>Speed FOV Widen</span>
+            <input type="range" id="seat-speed-fov" min="0" max="24" value="14">
+            <strong id="val-speed-fov">+14°</strong>
+          </div>
+          <div class="slider-row">
+            <span>Vibration &amp; Head Inertia</span>
+            <input type="range" id="seat-shake" min="0" max="150" value="100">
+            <strong id="val-shake">100%</strong>
+          </div>
+        </div>
+
+        <!-- Graphics -->
+        <div class="p-pane" id="pane-graphics">
+          <div class="gfx-modes" id="gfx-modes">
+            <button type="button" class="gfx-btn" data-gfx="smooth">
+              <strong>Smooth</strong>
+              <span>Max FPS · lighter snow</span>
+            </button>
+            <button type="button" class="gfx-btn active" data-gfx="balanced">
+              <strong>Balanced</strong>
+              <span>Recommended</span>
+            </button>
+            <button type="button" class="gfx-btn" data-gfx="beautiful">
+              <strong>Beautiful</strong>
+              <span>Dense snow · rich lights</span>
+            </button>
+          </div>
+          <label class="toggle-row" style="margin-top:12px;">
+            <span>Show FPS Counter</span>
+            <input type="checkbox" id="opt-fps">
+          </label>
+        </div>
+
+        <!-- In-Car Ambient Radio -->
+        <div class="p-pane" id="pane-radio">
+          <div class="radio-deck">
+            <div class="radio-head">
+              <span class="radio-brand">CAR AUDIO · BT-01</span>
+              <span class="radio-track" id="radio-track-name">Off</span>
+            </div>
+            <div class="radio-btns">
+              <button type="button" class="chip-btn active" data-radio="0">Off</button>
+              <button type="button" class="chip-btn" data-radio="1">Night Drive</button>
+              <button type="button" class="chip-btn" data-radio="2">Sub-Zero Pulse</button>
+              <button type="button" class="chip-btn" data-radio="3">Pine Static</button>
+            </div>
+            <div class="slider-row" style="margin-top:12px;">
+              <span>Radio Volume</span>
+              <input type="range" id="vol-radio" min="0" max="100" value="32">
+              <strong id="val-radio">32%</strong>
+            </div>
+            <div class="radio-local">
+              <label class="chip-btn file-label">
+                + Play local MP3 / audio file
+                <input type="file" id="radio-file" accept="audio/*" hidden>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pause-actions">
+        <button id="btn-resume" class="btn-amber" type="button">RESUME</button>
+        <button id="btn-restart" class="btn-ghost" type="button">RESTART</button>
+        <button id="btn-menu" class="btn-ghost" type="button">MENU</button>
       </div>
     </div>
   </div>
 
-  <!-- Finish Overlay -->
+  <!-- FINISH SCREEN -->
   <div id="finish-screen" class="overlay modal-overlay hidden">
-    <div class="modal-card finish-card">
-      <div class="panel-label" id="finish-kicker">STAGE COMPLETE</div>
-      <h2 class="modal-title" id="finish-title">Pine Valley</h2>
-      <div class="finish-stats">
-        <div class="f-stat">
-          <span class="f-lbl">TIME</span>
-          <strong class="f-val" id="finish-time">00:00.00</strong>
-        </div>
-        <div class="f-stat">
-          <span class="f-lbl">DRIFT SCORE</span>
-          <strong class="f-val" id="finish-score">0</strong>
-        </div>
-        <div class="f-stat">
-          <span class="f-lbl">TOP SPEED</span>
-          <strong class="f-val" id="finish-top">0 km/h</strong>
-        </div>
-        <div class="f-stat">
-          <span class="f-lbl">DISTANCE</span>
-          <strong class="f-val" id="finish-dist">2200 m</strong>
-        </div>
+    <div class="finish-shell">
+      <div class="eyebrow">STAGE COMPLETE</div>
+      <h2 class="modal-h2" id="finish-title">First Frost</h2>
+      <div class="finish-grid">
+        <div class="f-box"><span>TIME</span><strong id="finish-time">0:00.00</strong></div>
+        <div class="f-box"><span>DRIFT POINTS</span><strong id="finish-score">0</strong></div>
+        <div class="f-box"><span>TOP SPEED</span><strong id="finish-top">0 km/h</strong></div>
+        <div class="f-box"><span>DISTANCE</span><strong id="finish-dist">0 m</strong></div>
       </div>
       <div class="finish-medal" id="finish-medal"></div>
-      <div class="modal-actions">
-        <button id="btn-retry" class="btn-primary">Run Again</button>
-        <button id="btn-next" class="btn-secondary">Next Stage</button>
-        <button id="btn-finish-menu" class="btn-secondary">Garage</button>
+      <div class="pause-actions">
+        <button id="btn-retry" class="btn-amber" type="button">RUN AGAIN</button>
+        <button id="btn-next" class="btn-ghost" type="button">NEXT STAGE</button>
+        <button id="btn-finish-menu" class="btn-ghost" type="button">MENU</button>
       </div>
     </div>
   </div>
